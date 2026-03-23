@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Пространство Рефлексии :: Тьютор</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garish:wght=500&family=Quicksand:wght=400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #fdfaf5;
+            --bg-card: #ffffff;
+            --nav-active: #f3e5dc;
+            --text-main: #4a4238;
+            --text-muted: #8c7e6e;
+            --accent: #b5835a;
+            --accent-hover: #a0724b;
+            --shadow: 0 10px 30px rgba(181, 131, 90, 0.1);
+            --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            background-image: radial-gradient(rgba(181, 131, 90, 0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Cormorant Garish', serif;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        header {
+            width: 100%;
+            background: rgba(253, 250, 245, 0.85);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(181, 131, 90, 0.1);
+        }
+
+        nav {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px;
+            flex-wrap: wrap;
+        }
+
+        nav button {
+            padding: 10px 20px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            border-radius: 25px;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        nav button:hover {
+            color: var(--accent);
+            background-color: rgba(181, 131, 90, 0.05);
+        }
+
+        nav button.active {
+            color: var(--accent);
+            background-color: var(--nav-active);
+            box-shadow: inset 0 2px 5px rgba(181, 131, 90, 0.1);
+        }
+
+        .container {
+            max-width: 900px;
+            width: 90%;
+            margin: 40px auto;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        #display-zone {
+            background: var(--bg-card);
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            border: 1px solid rgba(181, 131, 90, 0.05);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        #display-zone::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 4px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        #display-zone.highlight { transform: scale(1.01); }
+        #display-zone.highlight::before { opacity: 1; }
+
+        #q-prefix {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--accent);
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        #question-display {
+            font-family: 'Cormorant Garish', serif;
+            font-size: 1.8rem;
+            line-height: 1.3;
+            color: var(--text-main);
+            min-height: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mechanic-zone {
+            background: var(--bg-card);
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: var(--shadow);
+            display: none;
+            animation: slideUp 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .mechanic-zone.active { display: block; }
+
+        .zone-header { text-align: center; margin-bottom: 30px; }
+        .zone-header h2 { margin-top: 0; font-size: 2.2rem; margin-bottom: 10px; }
+        .zone-header p { color: var(--text-muted); margin-bottom: 0; font-size: 1rem; line-height: 1.5; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 1. ROCK GARDEN */
+        .rock-garden { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; padding: 10px; }
+        .rock { background: linear-gradient(135deg, #eaddd3, #d6ccbf); cursor: pointer; transition: all 0.5s; box-shadow: 5px 5px 15px rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: center; position: relative; }
+        .rock::after { content: '✨'; opacity: 0; font-size: 1.2rem; transition: opacity 0.3s; }
+        .rock:hover { transform: translateY(-5px) scale(1.05); box-shadow: 8px 10px 20px rgba(181, 131, 90, 0.2); }
+        .rock:hover::after { opacity: 0.5; }
+        .rock.used { background: transparent; box-shadow: none; border: 1px dashed rgba(181, 131, 90, 0.3); cursor: default; transform: scale(0.9); opacity: 0.4; }
+        .rock.used::after { display: none; }
+
+        /* 2. WHEEL */
+        .wheel-container { position: relative; width: 320px; height: 320px; max-width: 100%; margin: 0 auto; }
+        #wheel-svg { width: 100%; height: 100%; transform: rotate(0deg); transition: transform 4s cubic-bezier(0.1, 0.9, 0.2, 1); border-radius: 50%; box-shadow: 0 10px 30px rgba(181, 131, 90, 0.15); }
+        .spinning { filter: blur(2px); }
+        .wheel-pointer { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 25px solid var(--accent); z-index: 10; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); }
+        .btn-center { display: block; margin: 30px auto 0; }
+
+        /* 3. CARDS */
+        .cards-deck { perspective: 1000px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; padding: 10px 0; }
+        .card-wrapper { transition: transform 0.3s ease; margin-bottom: 10px; }
+        .card-wrapper:hover { transform: translateY(-10px) scale(1.05) !important; z-index: 10; }
+        .card-scene { width: 140px; height: 200px; cursor: pointer; }
+        .card-flip { width: 100%; height: 100%; position: relative; transition: transform 0.8s cubic-bezier(0.4, 0.2, 0.2, 1); transform-style: preserve-3d; }
+        .card-scene.flipped .card-flip { transform: rotateY(180deg); }
+        .card-face { position: absolute; width: 100%; height: 100%; border-radius: 12px; backface-visibility: hidden; display: flex; align-items: center; justify-content: center; padding: 15px; box-sizing: border-box; box-shadow: 0 5px 15px rgba(181, 131, 90, 0.15); }
+        .card-front { background: linear-gradient(135deg, #f3e5dc 0%, #eaddd3 100%); border: 5px solid #fff; color: var(--accent); font-size: 3rem; }
+        .card-back { background: var(--bg-card); border: 2px solid var(--accent); transform: rotateY(180deg); color: var(--text-main); font-size: 0.85rem; text-align: center; line-height: 1.4; overflow-y: auto; }
+        .card-back::-webkit-scrollbar { width: 4px; }
+        .card-back::-webkit-scrollbar-track { background: transparent; }
+        .card-back::-webkit-scrollbar-thumb { background: rgba(181, 131, 90, 0.2); border-radius: 4px; }
+
+        /* 4. BEACON */
+        .beacon-zone { text-align: center; padding: 20px 0; display: flex; flex-direction: column; align-items: center; }
+        .focus-ring { width: 100px; height: 100px; border-radius: 50%; border: 3px solid rgba(181, 131, 90, 0.2); display: flex; align-items: center; justify-content: center; margin-bottom: 20px; position: relative; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+        .focus-ring::before { content: ''; position: absolute; top: -3px; left: -3px; right: -3px; bottom: -3px; border-radius: 50%; border: 3px solid var(--accent); transform: scale(1.1); opacity: 0; transition: all 0.3s ease; }
+        .focus-ring .icon { font-size: 2.5rem; transition: transform 0.3s; }
+        .focus-ring.holding::before { opacity: 1; transform: scale(1); transition: transform 2s linear; }
+        .focus-ring.holding .icon { transform: scale(1.2); }
+        .instruction { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px; }
+
+        .btn-main { padding: 14px 32px; background-color: var(--accent); color: white; border: none; border-radius: 30px; font-family: 'Quicksand', sans-serif; font-weight: 600; font-size: 1rem; cursor: pointer; transition: var(--transition); box-shadow: 0 5px 15px rgba(181, 131, 90, 0.3); }
+        .btn-main:hover { background-color: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 8px 25px rgba(181, 131, 90, 0.4); }
+        .btn-main:disabled { background-color: #bdc3c7; cursor: default; transform: none; box-shadow: none; }
+
+        .fade-in-text { animation: fadeInText 1s ease forwards; }
+        @keyframes fadeInText { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* АДАПТАЦИЯ */
+        @media (max-width: 768px) {
+            .container { margin: 20px auto; width: 95%; gap: 20px; }
+            nav { padding: 10px 5px; gap: 5px; }
+            nav button { padding: 8px 14px; font-size: 0.85rem; }
+            #display-zone { padding: 30px 20px; border-radius: 20px; }
+            #question-display { font-size: 1.4rem; min-height: 70px; }
+            .mechanic-zone { padding: 25px 15px; border-radius: 20px; }
+            .zone-header h2 { font-size: 1.8rem; }
+            .rock { width: 50px !important; height: 35px !important; }
+            .wheel-container { width: 260px; height: 260px; }
+            .card-scene { width: 100px; height: 150px; }
+            .card-front { font-size: 2rem; border-width: 4px; }
+            .card-back { font-size: 0.75rem; padding: 10px; line-height: 1.2; }
+            .cards-deck { gap: 8px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <nav>
+        <button onclick="showSection('opora', this)" class="active">1️⃣ ОПОРА</button>
+        <button onclick="showSection('changes', this)">2️⃣ ИЗМЕНЕНИЯ</button>
+        <button onclick="showSection('links', this)">3️⃣ СВЯЗИ</button>
+        <button onclick="showSection('vector', this)">4️⃣ ВЕКТОР</button>
+    </nav>
+</header>
+
+<div class="container">
+    <div id="display-zone">
+        <span id="q-prefix">Пространство</span>
+        <div id="question-display">Приветствую. Выберите элемент в зоне взаимодействия ниже, чтобы начать глубокую рефлексию.</div>
+    </div>
+
+    <div id="opora" class="mechanic-zone active">
+        <div class="zone-header">
+            <h2>Сад камней устойчивости</h2>
+            <p>Что на самом деле держит вашу работу — не про платформу, а про смысл.</p>
+        </div>
+        <div class="rock-garden" id="rock-grid"></div>
+    </div>
+
+    <div id="changes" class="mechanic-zone">
+        <div class="zone-header">
+            <h2>Колесо изменений</h2>
+            <p>Страхи, сопротивление, точки роста.</p>
+        </div>
+        <div class="wheel-container">
+            <div class="wheel-pointer"></div>
+            <svg id="wheel-svg" viewBox="0 0 320 320">
+                <circle cx="160" cy="160" r="155" fill="#fff" stroke="#eaddd3" stroke-width="2"/>
+                <g id="wheel-arcs"></g>
+                <circle cx="160" cy="160" r="30" fill="#fff" stroke="#eaddd3" stroke-width="3"/>
+                <circle cx="160" cy="160" r="15" fill="#b5835a"/>
+            </svg>
+        </div>
+        <button class="btn-main btn-center" id="spin-btn" onclick="spinWheel()">Запустить движение</button>
+    </div>
+
+    <div id="links" class="mechanic-zone">
+        <div class="zone-header">
+            <h2>Карты связей</h2>
+            <p>Про людей, доверие и настоящие коллаборации.</p>
+        </div>
+        <div class="cards-deck" id="cards-container"></div>
+    </div>
+
+    <div id="vector" class="mechanic-zone">
+        <div class="zone-header">
+            <h2>Маяк будущего</h2>
+            <p>Не просто планы, а внутреннее направление.</p>
+        </div>
+        <div class="beacon-zone">
+            <div class="focus-ring" id="focus-btn">
+                <span class="icon">🧭</span>
+            </div>
+            <p class="instruction" id="focus-instruction">Нажмите и удерживайте</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- ПОЛНАЯ БАЗА ИЗ 100 ВАШИХ ВОПРОСОВ ---
+    const data = {
+        opora: [
+            "Что для вас на самом деле является «местом работы» — платформа или контакт с людьми?",
+            "В какой момент вы чувствуете: «я сейчас на своём месте как преподаватель»?",
+            "Что в вашей текущей работе даёт вам ощущение устойчивости?",
+            "Что из того, что вы делаете, не зависит от платформы вообще?",
+            "Если убрать все инструменты — что в вас остаётся как в специалисте?",
+            "Что именно ценят в вас ваши ученики, кроме формата, в котором вы работаете?",
+            "Где заканчивается «платформа» и начинается «вы»?",
+            "Что вы точно продолжили бы делать, даже если всё привычное исчезнет?",
+            "В чём вы чувствуете свою силу как преподавателя?",
+            "Что в вашей работе уже живёт вне конкретного канала или формата?",
+            "Когда вы чувствуете настоящую связь с аудиторией — за счёт чего это происходит?",
+            "Что в вашей работе невозможно «перенести», а что — легко?",
+            "Где для вас проходит граница между инструментом и вашей идентичностью?",
+            "Что вы бы защищали в своей работе в первую очередь?",
+            "Что делает вашу работу «вашей», независимо от площадки?",
+            "В какой момент вы понимаете, что вас действительно слышат?",
+            "Что в вашей системе уже является опорой, даже если вы это не осознавали?",
+            "Что в вас как в специалисте не зависит от алгоритмов?",
+            "Где вы чувствуете устойчивость, а где — зависимость?",
+            "Что из вашей работы уже можно назвать системой, а не набором действий?",
+            "Что вы делаете «потому что так удобно платформе», а не вам?",
+            "Где вы подстраиваетесь под формат, а где создаёте свой?",
+            "Что для вас важнее — охваты или глубина контакта? почему?",
+            "Что вы не готовы терять ни при каких условиях?",
+            "Как бы вы описали свою работу без упоминания платформ?"
+        ],
+        changes: [
+            "Что в идее «потерять платформу» вас больше всего тревожит?",
+            "Это больше про потерю аудитории, дохода или привычности?",
+            "Что на самом деле стоит за нежеланием идти на другие площадки?",
+            "Где вы чувствуете себя «начинающим» — и как к этому относитесь?",
+            "Что сложнее: освоить новое или отпустить старое?",
+            "Какие изменения вы откладываете — и почему?",
+            "Где вы держитесь за привычное, даже если оно уже не работает?",
+            "Что в новых форматах вызывает у вас сопротивление?",
+            "Какие страхи возникают, когда вы думаете о «начать заново»?",
+            "Что для вас означает «начать с нуля» — это реально ноль или нет?",
+            "Где вы уже переживали подобный переход?",
+            "Что помогло бы вам чувствовать себя увереннее в изменениях?",
+            "Какие изменения вы бы уже сделали, если бы были не одни?",
+            "Где вы чувствуете потерю контроля?",
+            "Что в изменениях может быть не угрозой, а возможностью?",
+            "Что вам нужно, чтобы решиться попробовать новое?",
+            "Где вы хотите изменений, но ничего не делаете?",
+            "Какие маленькие шаги сейчас кажутся вам реалистичными?",
+            "Что вы боитесь «потерять навсегда»?",
+            "Где вы переоцениваете сложность перехода?",
+            "Где, наоборот, недооцениваете риски?",
+            "Что вы уже знаете, но не применяете?",
+            "Как вы обычно реагируете на изменения — уходите, замираете или идёте в них?",
+            "Что для вас сейчас важнее: стабильность или развитие?",
+            "Какой сценарий изменений для вас был бы «мягким»?"
+        ],
+        links: [
+            "Кто ваши люди — как вы их узнаёте?",
+            "Где на самом деле происходит связь с аудиторией — в платформе или в чём-то другом?",
+            "Что делает взаимодействие с вами ценным для других?",
+            "Как вы понимаете, что человек «остался» с вами, а не с платформой?",
+            "Есть ли у вас ощущение сообщества вокруг себя?",
+            "Что удерживает людей рядом с вами?",
+            "Какие отношения вы выстраиваете с аудиторией: дистанция или близость?",
+            "Где вы чувствуете настоящую вовлечённость?",
+            "Как вы переживаете возможную потерю контакта с людьми?",
+            "С кем из коллег у вас есть настоящая связка, а не разовое взаимодействие?",
+            "Что для вас делает коллаборацию ценной?",
+            "Почему вы идёте или не идёте в совместные проекты?",
+            "Где в коллаборациях возникает напряжение?",
+            "Какие роли вам комфортны в совместной работе?",
+            "Что вам важно чувствовать рядом с другими специалистами?",
+            "Где вам не хватает поддержки сейчас?",
+            "Что вы готовы давать другим в профессиональном общении?",
+            "Где вы чувствуете конкуренцию, а где — партнёрство?",
+            "Что помогает вам доверять людям в работе?",
+            "Какие связи вы хотите сохранить при любых изменениях?",
+            "С кем вам важно не потеряться — и почему?",
+            "Где вы готовы быть более открытыми, чем сейчас?",
+            "Что для вас «хорошая профессиональная среда»?",
+            "Как вы хотите взаимодействовать с людьми дальше?",
+            "Что может сделать это сообщество для вас по-настоящему ценным?"
+        ],
+        vector: [
+            "Куда вы на самом деле хотите двигаться — не из страха, а из интереса?",
+            "Что вас сейчас по-настоящему зажигает в профессии?",
+            "Какие форматы работы вам ближе как человеку?",
+            "Какую роль вы хотите занимать дальше?",
+            "Что вы хотите усилить в себе как специалисте?",
+            "Где вы хотите больше свободы?",
+            "Что для вас сейчас «рост»?",
+            "Какие проекты вы бы хотели делать, если бы не было ограничений?",
+            "Что вы хотите делать не в одиночку?",
+            "С кем вам хочется идти дальше — по ценностям?",
+            "Какие условия важны для вашего движения вперёд?",
+            "Где вы хотите быть через год — не по факту, а по ощущению?",
+            "Как вы хотите ощущать свою работу?",
+            "Что вы хотите изменить в своём подходе к работе?",
+            "Какие решения вы откладываете, но знаете, что примете?",
+            "Что вы готовы отпустить, чтобы двигаться дальше?",
+            "Где вы хотите рисковать больше?",
+            "Где, наоборот, хотите стабильности?",
+            "Какие возможности вы пока не разрешаете себе увидеть?",
+            "Что вам сейчас кажется «слишком большим», но тянет?",
+            "Какой следующий честный шаг для вас?",
+            "Что для вас будет результатом этого периода?",
+            "Что вы хотите построить, а не просто поддерживать?",
+            "Как вы хотите взаимодействовать с миром как специалист?",
+            "С каким внутренним ощущением вы хотите выйти из этого года?"
+        ]
+    };
+
+    let usedQuestions = { opora: [], changes: [], links: [], vector: [] };
+    const qPrefixDom = document.getElementById('q-prefix');
+    const qDisplayDom = document.getElementById('question-display');
+    const displayZoneDom = document.getElementById('display-zone');
+
+    function updateDisplay(prefix, text) {
+        displayZoneDom.classList.remove('highlight');
+        void displayZoneDom.offsetWidth; 
+        displayZoneDom.classList.add('highlight');
+        qPrefixDom.innerText = "Фокус: " + prefix;
+        qDisplayDom.innerHTML = `<span class="fade-in-text">${text}</span>`;
+    }
+
+    function showSection(id, btn) {
+        document.querySelectorAll('.mechanic-zone').forEach(z => z.classList.remove('active'));
+        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        btn.classList.add('active');
+        const names = {opora: "Опора", changes: "Изменения", links: "Связи", vector: "Вектор"};
+        updateDisplay(names[id], "Взаимодействуйте с элементом ниже...");
+    }
+
+    // 1. ОПОРА
+    const rockGrid = document.getElementById('rock-grid');
+    for (let i = 0; i < 20; i++) {
+        const rock = document.createElement('div');
+        rock.className = 'rock';
+        const r1 = 40 + Math.random()*20, r2 = 40 + Math.random()*20, r3 = 40 + Math.random()*20, r4 = 40 + Math.random()*20;
+        rock.style.borderRadius = `${r1}% ${100-r1}% ${r2}% ${100-r2}% / ${r3}% ${r4}% ${100-r4}% ${100-r3}%`;
+        const scale = 0.8 + Math.random() * 0.4;
+        rock.style.width = `${70 * scale}px`;
+        rock.style.height = `${50 * scale}px`;
+        rock.onclick = function() {
+            if (!this.classList.contains('used')) {
+                this.classList.add('used');
+                getUnusedQuestion('opora', "Опора");
+            }
+        };
+        rockGrid.appendChild(rock);
+    }
+
+    // 2. ИЗМЕНЕНИЯ
+    const arcsGroup = document.getElementById('wheel-arcs');
+    for (let i = 0; i < 8; i++) {
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        const a = 360 / 8, sRad = (i * a - 90) * Math.PI / 180, eRad = ((i + 1) * a - 90) * Math.PI / 180;
+        const x1 = 160 + 155 * Math.cos(sRad), y1 = 160 + 155 * Math.sin(sRad);
+        const x2 = 160 + 155 * Math.cos(eRad), y2 = 160 + 155 * Math.sin(eRad);
+        path.setAttribute("d", ["M", 160, 160, "L", x1, y1, "A", 155, 155, 0, 0, 1, x2, y2, "Z"].join(" "));
+        path.setAttribute("fill", i % 2 === 0 ? "#fdfaf5" : "#f3e5dc");
+        path.setAttribute("stroke", "#eaddd3");
+        arcsGroup.appendChild(path);
+    }
+
+    let currentRotation = 0;
+    function spinWheel() {
+        const wheel = document.getElementById('wheel-svg');
+        const btn = document.getElementById('spin-btn');
+        btn.disabled = true; btn.innerText = "Идет поиск...";
+        wheel.classList.add('spinning'); 
+        currentRotation += Math.floor(Math.random() * 360) + 1800; 
+        wheel.style.transform = `rotate(${currentRotation}deg)`;
+        setTimeout(() => {
+            wheel.classList.remove('spinning');
+            getUnusedQuestion('changes', "Изменения");
+            btn.disabled = false; btn.innerText = "Запустить движение";
+        }, 4000); 
+    }
+
+    // 3. СВЯЗИ
+    const cardsContainer = document.getElementById('cards-container');
+    const cardIcons = ['☘️', '🗝️', '👁️', '✨', '🌙', '🌊', '🔥', '🤍'];
+    function drawCards() {
+        cardsContainer.innerHTML = ''; 
+        for (let i = 0; i < 15; i++) {
+            const wrapper = document.createElement('div'); wrapper.className = 'card-wrapper';
+            wrapper.style.transform = `rotate(${(Math.random() - 0.5) * 10}deg) translateY(${Math.random() * 5}px)`;
+            const scene = document.createElement('div'); scene.className = 'card-scene';
+            const flip = document.createElement('div'); flip.className = 'card-flip';
+            const front = document.createElement('div'); front.className = 'card-face card-front'; front.innerText = cardIcons[Math.floor(Math.random() * cardIcons.length)];
+            const back = document.createElement('div'); back.className = 'card-face card-back'; back.innerText = ''; 
+            flip.appendChild(front); flip.appendChild(back); scene.appendChild(flip); wrapper.appendChild(scene);
+            scene.onclick = function() {
+                if (!this.classList.contains('flipped')) {
+                    const q = getUnusedQuestion('links', "Связи", true);
+                    if (q) { back.innerText = q; this.classList.add('flipped'); }
+                }
+            };
+            cardsContainer.appendChild(wrapper);
+        }
+    }
+    drawCards(); 
+
+    // 4. ВЕКТОР
+    const focusBtn = document.getElementById('focus-btn'), focusInst = document.getElementById('focus-instruction');
+    let holdTimer;
+    function startFocus(e) {
+        e.preventDefault(); focusBtn.classList.add('holding'); focusInst.innerText = "Держите и фокусируйтесь...";
+        holdTimer = setTimeout(() => {
+            getUnusedQuestion('vector', "Вектор"); focusInst.innerText = "Путь найден. Отпустите.";
+            if (navigator.vibrate) navigator.vibrate(50);
+        }, 2000); 
+    }
+    function stopFocus() {
+        focusBtn.classList.remove('holding'); clearTimeout(holdTimer);
+        focusInst.innerText = (focusInst.innerText !== "Путь найден. Отпустите.") ? "Нажмите и удерживайте" : focusInst.innerText;
+        if(focusInst.innerText === "Путь найден. Отпустите.") setTimeout(() => focusInst.innerText = "Нажмите и удерживайте", 2000);
+    }
+    focusBtn.addEventListener('mousedown', startFocus); focusBtn.addEventListener('touchstart', startFocus);
+    window.addEventListener('mouseup', stopFocus); window.addEventListener('touchend', stopFocus);
+
+    // УТИЛИТА ВЫДАЧИ
+    function getUnusedQuestion(category, prefix, silent = false) {
+        const available = data[category].filter(q => !usedQuestions[category].includes(q));
+        if (available.length === 0) {
+            usedQuestions[category] = [];
+            if (category === 'opora') document.querySelectorAll('.rock').forEach(r => r.classList.remove('used'));
+            if (category === 'links') drawCards();
+            if (!silent) updateDisplay(prefix, "Вы прошли этот путь до конца. Опыт обнулен, можно начать заново.");
+            return null;
+        }
+        const question = available[Math.floor(Math.random() * available.length)];
+        usedQuestions[category].push(question);
+        if (!silent) updateDisplay(prefix, question);
+        return question;
+    }
+</script>
+
+</body>
+</html>
